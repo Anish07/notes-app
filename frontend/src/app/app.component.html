@@ -1,0 +1,37 @@
+<!-- ==========================================================================
+  app.component.html — Root Component Template (App Shell)
+  ===========================================================================
+  This is the main layout template that wraps every page.
+  It contains:
+    1. A navigation bar (appears on ALL pages)
+    2. A <router-outlet> that displays the page component for the current URL
+
+  The <router-outlet> is the KEY to how Angular's Single Page Application (SPA)
+  works: instead of loading a new HTML page from the server when you click a
+  link, Angular swaps out the component inside <router-outlet>. This means:
+    - No full page reload (faster navigation)
+    - The navbar stays in place
+    - State is preserved across navigations
+  =========================================================================== -->
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+  <div class="nav-container">
+    <!-- App title — clicking it navigates to the home page (note list) -->
+    <!-- [routerLink]="'/'" navigates to the root URL -->
+    <a routerLink="/" class="nav-brand">📝 {{ title }}</a>
+
+    <!-- Add more nav links here if needed -->
+    <div class="nav-links">
+      <a routerLink="/" class="nav-link">All Notes</a>
+      <a routerLink="/notes/new" class="nav-link">New Note</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content Container -->
+<!-- <router-outlet> is replaced with the component matching the current route.
+     The <main> wrapper provides consistent padding and max-width. -->
+<main class="main-content">
+  <router-outlet></router-outlet>
+</main>

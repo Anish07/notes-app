@@ -1,0 +1,36 @@
+# =============================================================================
+# .dockerignore — Files to Exclude from Docker Build Context
+# =============================================================================
+# When you run "docker build", Docker sends ALL files in the current directory
+# (the "build context") to the Docker daemon. This file tells Docker which
+# files/folders to SKIP — similar to .gitignore for Git.
+#
+# WHY IS THIS IMPORTANT?
+#   1. Speed: Excluding large folders (bin/, obj/) makes the build faster
+#      because less data is sent to the Docker daemon.
+#   2. Security: Prevents sensitive files from accidentally being included
+#      in the Docker image.
+#   3. Cache efficiency: Unrelated file changes won't invalidate cached layers.
+# =============================================================================
+
+# Build output directories — these are rebuilt inside the container
+bin/
+obj/
+
+# The SQLite database file — each container creates its own
+*.db
+
+# IDE and editor settings
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Git files — not needed in the container
+.git
+.gitignore
+
+# Docker files — prevent recursive inclusion
+Dockerfile
+.dockerignore
+docker-compose*.yml

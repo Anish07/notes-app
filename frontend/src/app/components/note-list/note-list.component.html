@@ -1,0 +1,115 @@
+<!-- ==========================================================================
+  note-list.component.html — Note List Template
+  ===========================================================================
+  This is the HTML template for the NoteListComponent. It uses Angular's
+  template syntax to dynamically render data.
+
+  KEY ANGULAR TEMPLATE CONCEPTS:
+    - *ngIf: Structural directive that conditionally renders elements.
+      If the expression is truthy, the element is shown; otherwise, it's
+      removed from the DOM entirely (not just hidden).
+
+    - *ngFor: Structural directive that repeats an element for each item
+      in an array. Like a for-each loop in your HTML.
+
+    - [routerLink]: Property binding that creates a navigation link.
+      Angular's router handles the navigation without a full page reload.
+
+    - (click): Event binding that calls a method when the element is clicked.
+
+    - {{ expression }}: Interpolation — inserts the value of a TypeScript
+      expression into the HTML. Angular automatically updates the DOM
+      when the value changes (data binding).
+
+    - | date: A "pipe" that formats a date string into a human-readable
+      format. 'medium' gives you something like "Jan 15, 2024, 10:30:00 AM".
+  =========================================================================== -->
+
+<!-- Page Header with title and "Create Note" button -->
+<div class="page-header">
+    <div>
+        <h1>📝 My Notes</h1>
+        <p class="subtitle">Organize your thoughts, ideas, and reminders</p>
+    </div>
+
+    <!-- [routerLink] navigates to /notes/new without a full page reload.
+       The "/" prefix means it's an absolute route (from the app root). -->
+    <a routerLink="/notes/new" class="btn btn-primary">
+        <span class="btn-icon">+</span> New Note
+    </a>
+</div>
+
+<!-- Loading Spinner — shown while the API call is in progress -->
+<!-- *ngIf="isLoading" means: only render this element if isLoading is true -->
+<div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading notes...</p>
+</div>
+
+<!-- Empty State — shown when there are no notes and we're not loading -->
+<!-- The "&&" (logical AND) ensures BOTH conditions must be true -->
+<div *ngIf="!isLoading && notes.length === 0" class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h2>No notes yet</h2>
+    <p>Create your first note to get started!</p>
+    <a routerLink="/notes/new" class="btn btn-primary">
+        <span class="btn-icon">+</span> Create Your First Note
+    </a>
+</div>
+
+<!-- Notes Grid — the main content area -->
+<!-- *ngIf ensures we only show the grid when we have notes and aren't loading -->
+<div *ngIf="!isLoading && notes.length > 0" class="notes-grid">
+
+    <!-- *ngFor loops through each note in the notes array.
+       "let note of notes" is like "for (let note of notes)" in TypeScript.
+       Each iteration creates a new card element with that note's data. -->
+    <div *ngFor="let note of notes" class="note-card">
+
+        <!-- Card Header — shows the title as a clickable link -->
+        <!-- [routerLink]="['/notes', note.id]" navigates to /notes/123
+         The array syntax lets you build dynamic route paths. -->
+        <div class="note-card-header">
+            <a [routerLink]="['/notes', note.id]" class="note-title">
+                {{ note.title }}
+            </a>
+        </div>
+
+        <!-- Card Body — shows a preview of the content -->
+        <div class="note-card-body">
+            <!-- The content is truncated via CSS (see the stylesheet).
+           We show the raw content text here. -->
+            <p class="note-content-preview">{{ note.content }}</p>
+        </div>
+
+        <!-- Card Footer — shows timestamps and action buttons -->
+        <div class="note-card-footer">
+            <!-- Date display with Angular's date pipe for formatting -->
+            <span class="note-date">
+                {{ note.createdAt | date:'medium' }}
+            </span>
+
+            <!-- Action buttons -->
+            <div class="note-actions">
+                <!-- View button — navigates to the note detail page -->
+                <a [routerLink]="['/notes', note.id]" class="btn btn-sm btn-outline" title="View">
+                    👁️
+                </a>
+
+                <!-- Edit button — navigates to the edit form -->
+                <!-- The route /notes/:id/edit is handled by our routing config -->
+                <a [routerLink]="['/notes', note.id, 'edit']" class="btn btn-sm btn-outline" title="Edit">
+                    ✏️
+                </a>
+
+                <!-- Delete button — calls the deleteNote method with the note's ID -->
+                <!-- (click) is an event binding: when clicked, call deleteNote() -->
+                <!-- The "!" after note.id is the non-null assertion operator: it
+             tells TypeScript "I know this value is not null/undefined" -->
+                <button (click)="deleteNote(note.id!)" class="btn btn-sm btn-danger" title="Delete">
+                    🗑️
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

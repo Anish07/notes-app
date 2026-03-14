@@ -1,0 +1,40 @@
+# =============================================================================
+# .dockerignore — Files to Exclude from Docker Build Context
+# =============================================================================
+# Excludes large/unnecessary files to speed up the Docker build.
+# Most importantly, node_modules/ is excluded because:
+#   1. It's HUGE (hundreds of MB)
+#   2. It's rebuilt inside the container via "npm ci"
+#   3. Packages compiled on macOS won't work in Linux containers
+# =============================================================================
+
+# Node modules — rebuilt inside the container
+node_modules/
+
+# Build output — rebuilt inside the container
+dist/
+
+# Angular cache
+.angular/
+
+# Editor/IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git files
+.git
+.gitignore
+
+# Docker files
+Dockerfile
+.dockerignore
+
+# Test files — not needed in production
+*.spec.ts
+e2e/
+karma.conf.js
+
+# Documentation
+README.md

@@ -1,0 +1,85 @@
+<!-- ==========================================================================
+  note-form.component.html — Create / Edit Note Form Template
+  ===========================================================================
+  This template renders a form for creating or editing notes.
+  It uses Angular Reactive Forms — the form structure is defined in
+  TypeScript (the component), and the template binds to it.
+
+  KEY CONCEPTS:
+    - [formGroup]="noteForm": Binds this <form> to the FormGroup in the
+      component. All child formControlName directives will look up their
+      controls within this group.
+
+    - (ngSubmit)="onSubmit()": Calls onSubmit() when the form is submitted
+      (via button click or Enter key). This is preferred over (click) on
+      the button because it also handles keyboard submission.
+
+    - formControlName="title": Binds this input to the 'title' FormControl
+      in the formGroup. Angular automatically syncs the input value with
+      the FormControl's value.
+
+    - noteForm.get('title')?.invalid: Accesses the 'title' FormControl
+      and checks if its validators are failing. The "?." is optional
+      chaining — prevents errors if the control doesn't exist.
+
+    - .touched: True after the user has focused and then left (blurred)
+      the field. We only show errors after the user has interacted with
+      the field, to avoid showing errors on a fresh form.
+  =========================================================================== -->
+
+<!-- Page Header — changes text based on create vs edit mode -->
+<div class="form-page-header">
+    <h1>{{ isEditMode ? '✏️ Edit Note' : '📝 Create Note' }}</h1>
+    <p class="subtitle">
+        {{ isEditMode ? 'Update your note below' : 'Fill in the details for your new note' }}
+    </p>
+</div>
+
+<!-- The Form -->
+<!-- (ngSubmit) fires when the form is submitted -->
+<!-- [formGroup] connects this HTML form to the TypeScript FormGroup -->
+<form [formGroup]="noteForm" (ngSubmit)="onSubmit()" class="note-form">
+
+    <!-- Title Field -->
+    <div class="form-group">
+        <!-- The "for" attribute links the label to the input by ID,
+         improving accessibility (clicking the label focuses the input) -->
+        <label for="title" class="form-label">Title</label>
+
+        <!-- formControlName binds this input to noteForm's 'title' control.
+         The class binding adds 'invalid' class when the field has errors
+         AND has been touched (interacted with by the user). -->
+        <input id="title" type="text" formControlName="title" class="form-input"
+            [class.invalid]="noteForm.get('title')?.invalid && noteForm.get('title')?.touched"
+            placeholder="Enter a title for your note..." />
+
+        <!-- Validation Error Message -->
+        <!-- Only shown when the title is invalid AND the user has touched the field.
+         This prevents showing "Title is required" before the user has done anything. -->
+        <div *ngIf="noteForm.get('title')?.invalid && noteForm.get('title')?.touched" class="error-message">
+            Title is required.
+        </div>
+    </div>
+
+    <!-- Content Field -->
+    <div class="form-group">
+        <label for="content" class="form-label">Content</label>
+
+        <!-- textarea: A multi-line text input. "rows" sets the default height. -->
+        <textarea id="content" formControlName="content" class="form-input form-textarea"
+            placeholder="Write your note content here..." rows="10"></textarea>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="form-actions">
+        <!-- Cancel button — navigates back to the home page -->
+        <a routerLink="/" class="btn btn-secondary">Cancel</a>
+
+        <!-- Submit button -->
+        <!-- [disabled]: Disables the button if the form is invalid OR
+         if a submission is already in progress (prevents double-clicks) -->
+        <button type="submit" class="btn btn-primary" [disabled]="noteForm.invalid || isSubmitting">
+            {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Note' : 'Create Note') }}
+        </button>
+    </div>
+</form>

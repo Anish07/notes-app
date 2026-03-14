@@ -1,0 +1,219 @@
+/* =============================================================================
+   note-list.component.css — Styles for the Note List Component
+   =============================================================================
+   Component-scoped styles: Angular automatically scopes these styles to
+   ONLY affect elements within this component. This means you won't have
+   CSS conflicts with other components — a huge advantage over global CSS.
+
+   This is achieved through "View Encapsulation" — Angular adds unique
+   attributes to elements and selectors to isolate styles.
+   ============================================================================= */
+
+/* ---------- Page Header ---------- */
+/* Flexbox layout: places the title on the left and button on the right */
+.page-header {
+    display: flex;
+    /* Enable flexbox layout */
+    justify-content: space-between;
+    /* Push children to opposite ends */
+    align-items: center;
+    /* Vertically center items */
+    margin-bottom: 2rem;
+    /* Space below the header */
+    flex-wrap: wrap;
+    /* Wrap to next line on small screens */
+    gap: 1rem;
+    /* Space between wrapped items */
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    /* Uses CSS variable from global styles */
+    margin: 0;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    margin: 0.25rem 0 0 0;
+    font-size: 0.95rem;
+}
+
+/* ---------- Loading Spinner ---------- */
+.loading {
+    display: flex;
+    flex-direction: column;
+    /* Stack children vertically */
+    align-items: center;
+    /* Center horizontally */
+    justify-content: center;
+    /* Center vertically */
+    padding: 4rem 0;
+    color: var(--text-secondary);
+}
+
+/* CSS-only spinning animation */
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border-color);
+    /* Light border */
+    border-top: 3px solid var(--accent-primary);
+    /* Colored top arc */
+    border-radius: 50%;
+    /* Make it a circle */
+    animation: spin 0.8s linear infinite;
+    /* Infinite rotation */
+    margin-bottom: 1rem;
+}
+
+/* @keyframes defines the animation steps */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Empty State ---------- */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-secondary);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h2 {
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    margin-bottom: 1.5rem;
+}
+
+/* ---------- Notes Grid ---------- */
+/* CSS Grid: Creates a responsive grid that automatically adjusts columns.
+   repeat(auto-fill, minmax(320px, 1fr)):
+     - auto-fill: Create as many columns as possible
+     - minmax(320px, 1fr): Each column is at least 320px, can grow to fill space */
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    /* Space between cards */
+}
+
+/* ---------- Note Card ---------- */
+.note-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    /* Rounded corners */
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    /* Stack header, body, footer vertically */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    /* Smooth hover effect */
+}
+
+/* Hover effect: card lifts up slightly with a shadow */
+.note-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Card Header ---------- */
+.note-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+    text-decoration: none;
+    /* Remove underline from link */
+    transition: color 0.2s ease;
+}
+
+.note-title:hover {
+    color: var(--accent-hover);
+}
+
+/* ---------- Card Body ---------- */
+.note-card-body {
+    flex: 1;
+    /* Takes up remaining space in the card */
+    margin: 0.75rem 0;
+}
+
+/* Content preview: truncated to 3 lines with ellipsis (...) */
+.note-content-preview {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    /* Multi-line text truncation using -webkit-line-clamp */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+}
+
+/* ---------- Card Footer ---------- */
+.note-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+    /* Subtle separator line */
+    margin-top: auto;
+    /* Push footer to bottom of card */
+}
+
+.note-date {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* ---------- Action Buttons ---------- */
+.note-actions {
+    display: flex;
+    gap: 0.5rem;
+    /* Space between buttons */
+}
+
+/* Small button variant for card actions */
+.btn-sm {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-outline:hover {
+    background: var(--hover-bg);
+}
+
+/* Danger button (delete) — red tinted on hover */
+.btn-danger {
+    border-color: transparent;
+}
+
+.btn-danger:hover {
+    background: rgba(239, 68, 68, 0.15);
+}

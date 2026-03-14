@@ -1,0 +1,67 @@
+<!-- ==========================================================================
+  note-detail.component.html — Note Detail View Template
+  ===========================================================================
+  Displays a single note in its entirety with metadata and action buttons.
+
+  KEY CONCEPTS:
+    - *ngIf: Conditionally renders sections based on loading state and
+      whether the note was found.
+    - {{ expression | pipe }}: Pipes transform displayed data. The date
+      pipe formats ISO timestamps into readable dates.
+    - [routerLink]: Creates client-side navigation links.
+  =========================================================================== -->
+
+<!-- Loading State -->
+<div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading note...</p>
+</div>
+
+<!-- Note Content — only shown when note is loaded and not null -->
+<div *ngIf="!isLoading && note" class="note-detail">
+
+    <!-- Back Navigation -->
+    <a routerLink="/" class="back-link">← Back to Notes</a>
+
+    <!-- Note Header: Title + Metadata -->
+    <div class="note-header">
+        <h1 class="note-title">{{ note.title }}</h1>
+
+        <!-- Timestamps row -->
+        <div class="note-meta">
+            <span class="meta-item">
+                📅 Created: {{ note.createdAt | date:'medium' }}
+            </span>
+            <span class="meta-item">
+                🔄 Updated: {{ note.updatedAt | date:'medium' }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Note Body: Full content -->
+    <div class="note-body">
+        <!-- "white-space: pre-wrap" in CSS preserves line breaks from the content.
+         This means if the user typed Enter/newlines, they'll display correctly. -->
+        <p class="note-content">{{ note.content }}</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="note-detail-actions">
+        <!-- Edit button — navigates to the edit form for this note -->
+        <a [routerLink]="['/notes', note.id, 'edit']" class="btn btn-primary">
+            ✏️ Edit Note
+        </a>
+
+        <!-- Delete button — calls the deleteNote() method -->
+        <button (click)="deleteNote()" class="btn btn-danger-outline">
+            🗑️ Delete Note
+        </button>
+    </div>
+</div>
+
+<!-- Not Found State — only if not loading and note is null -->
+<div *ngIf="!isLoading && !note" class="not-found">
+    <h2>Note not found</h2>
+    <p>The note you're looking for doesn't exist.</p>
+    <a routerLink="/" class="btn btn-primary">← Back to Notes</a>
+</div>

@@ -1,0 +1,135 @@
+/* =============================================================================
+   note-form.component.css — Styles for the Create/Edit Form
+   ============================================================================= */
+
+/* ---------- Page Header ---------- */
+.form-page-header {
+    margin-bottom: 2rem;
+}
+
+.form-page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    margin: 0.25rem 0 0 0;
+    font-size: 0.95rem;
+}
+
+/* ---------- Form Container ---------- */
+.note-form {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 700px;
+    /* Limit form width for readability */
+}
+
+/* ---------- Form Groups ---------- */
+/* Each form group wraps a label + input + error message */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    /* Label on its own line above input */
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+/* ---------- Form Inputs ---------- */
+.form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-family: inherit;
+    /* Use app's font instead of browser default */
+    color: var(--text-primary);
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    outline: none;
+    /* Remove default blue outline */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+    /* Include padding in width calculation */
+}
+
+/* Focus state: highlight the active input field */
+.form-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    /* Subtle glow effect */
+}
+
+/* Invalid state: red border when validation fails */
+.form-input.invalid {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* Textarea-specific styles */
+.form-textarea {
+    resize: vertical;
+    /* Allow vertical resize only */
+    min-height: 200px;
+    line-height: 1.6;
+}
+
+/* ---------- Error Message ---------- */
+.error-message {
+    color: #ef4444;
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+    /* Slide-in animation for smooth appearance */
+    animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- Action Buttons ---------- */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    /* Align buttons to the right */
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Secondary button (Cancel) */
+.btn-secondary {
+    padding: 0.7rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+}

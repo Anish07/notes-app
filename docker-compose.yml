@@ -1,0 +1,207 @@
+# =============================================================================
+# docker-compose.yml — Multi-Container Orchestration
+# =============================================================================
+# Docker Compose lets you define and run MULTIPLE Docker containers as a
+# single application. Instead of running separate "docker build" and
+# "docker run" commands for each service, you define everything in this
+# YAML file and use ONE command: "docker-compose up".
+#
+# WHAT THIS FILE DOES:
+#   Defines two services (containers):
+#     1. "backend"  — The .NET API (port 8080 internally)
+#     2. "frontend" — The Angular app + Nginx (port 80 internally)
+#
+#   It also creates a Docker network so the containers can communicate
+#   with each other by service name (e.g., "backend" resolves to the
+#   backend container's IP address).
+#
+# KEY CONCEPTS:
+#   - Services: Each service = one container running one part of the app
+#   - Build context: Where Docker looks for the Dockerfile and source code
+#   - Ports: Maps container ports to host (your machine) ports
+#   - Volumes: Persists data outside the container (survives restarts)
+#   - Networks: Allows containers to communicate with each other
+#   - Depends_on: Controls startup order
+#
+# COMMON COMMANDS:
+#   docker-compose up --build     — Build images and start all containers
+#   docker-compose up -d          — Start in detached mode (background)
+#   docker-compose down           — Stop and remove all containers
+#   docker-compose logs -f        — Follow log output from all containers
+#   docker-compose ps             — List running containers
+# =============================================================================
+
+
+# =============================================================================
+# services: Defines the containers that make up the application.
+# Each key under "services" becomes a container with that name.
+# =============================================================================
+services:
+
+  # ===========================================================================
+  # BACKEND SERVICE — .NET Web API with Dapper + SQLite
+  # ===========================================================================
+  backend:
+
+    # -------------------------------------------------------------------------
+    # build: Tells Docker Compose HOW to build the image for this service.
+    #
+    # context: The directory containing the Dockerfile and source code.
+    #   Docker sends this entire directory (minus .dockerignore) to the
+    #   Docker daemon as the "build context".
+    #
+    # dockerfile: Which Dockerfile to use (default is "Dockerfile").
+    #   Explicitly stated here for clarity.
+    # -------------------------------------------------------------------------
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    # -------------------------------------------------------------------------
+    # container_name: A custom name for the container.
+    # Without this, Docker Compose generates one like "notesapp-backend-1".
+    # A custom name makes it easier to identify in "docker ps" output.
+    # -------------------------------------------------------------------------
+    container_name: notes-backend
+
+    # -------------------------------------------------------------------------
+    # ports: Maps container ports to host (your machine) ports.
+    #
+    # "5134:8080" means:
+    #   - 5134 = port on YOUR machine (host)
+    #   - 8080 = port INSIDE the container
+    #
+    # So http://localhost:5134 on your machine reaches the API running
+    # on port 8080 inside the container.
+    #
+    # We use 5134 to match the development port we used locally.
+    # -------------------------------------------------------------------------
+    ports:
+      - "5134:8080"
+
+    # -------------------------------------------------------------------------
+    # volumes: Mounts a directory from the host into the container.
+    #
+    # "notes-data:/app" means:
+    #   - "notes-data" is a named Docker volume (defined at the bottom)
+    #   - "/app" is the path inside the container
+    #
+    # WHY VOLUMES?
+    # Docker containers are ephemeral — when you stop and remove a container,
+    # ALL data inside it is lost. Since our SQLite database (notes.db) is
+    # stored inside the container, it would be deleted every restart!
+    #
+    # Volumes solve this by storing the database file on the HOST machine,
+    # outside the container. The data persists even when the container is
+    # rebuilt or restarted.
+    # -------------------------------------------------------------------------
+    volumes:
+      - notes-data:/app
+
+    # -------------------------------------------------------------------------
+    # environment: Sets environment variables inside the container.
+    # These override any defaults set in the Dockerfile.
+    #
+    # ASPNETCORE_ENVIRONMENT=Production disables development features like
+    # detailed error pages and Swagger UI for security.
+    # -------------------------------------------------------------------------
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+
+    # -------------------------------------------------------------------------
+    # restart: Restart policy for the container.
+    #
+    # "unless-stopped" means:
+    #   - Automatically restart if the container crashes
+    #   - Automatically restart when Docker starts (e.g., after a reboot)
+    #   - Do NOT restart if you manually stop it (docker-compose stop)
+    #
+    # Other options: "no", "always", "on-failure"
+    # -------------------------------------------------------------------------
+    restart: unless-stopped
+
+    # -------------------------------------------------------------------------
+    # networks: Connect this service to a Docker network.
+    # All services on the same network can communicate using their
+    # service names as hostnames (e.g., "backend" resolves to this
+    # container's IP address).
+    # -------------------------------------------------------------------------
+    networks:
+      - notes-network
+
+  # ===========================================================================
+  # FRONTEND SERVICE — Angular + Nginx
+  # ===========================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: notes-frontend
+
+    # -------------------------------------------------------------------------
+    # ports: "4200:80" maps your machine's port 4200 to Nginx's port 80
+    # inside the container.
+    #
+    # We use 4200 to match the Angular dev server port for consistency,
+    # but you could use any available port (e.g., "80:80" or "3000:80").
+    # -------------------------------------------------------------------------
+    ports:
+      - "4200:80"
+
+    # -------------------------------------------------------------------------
+    # depends_on: Ensures the backend starts BEFORE the frontend.
+    #
+    # WHY? The frontend's Nginx config proxies /api/ requests to "backend".
+    # If the backend container hasn't started yet, those proxied requests
+    # would fail.
+    #
+    # NOTE: depends_on only waits for the container to START, not for the
+    # application INSIDE to be fully ready. For production, you may want
+    # to add healthchecks.
+    # -------------------------------------------------------------------------
+    depends_on:
+      - backend
+
+    restart: unless-stopped
+
+    networks:
+      - notes-network
+
+
+# =============================================================================
+# networks: Defines custom Docker networks.
+#
+# Docker networks provide DNS-based service discovery — containers on the
+# same network can reach each other using their SERVICE NAME as a hostname.
+#
+# For example, the frontend's Nginx can reach the backend at
+# "http://backend:8080" because Docker's internal DNS resolves "backend"
+# to that container's IP address.
+#
+# "driver: bridge" is the default network driver. It creates an isolated
+# network on the host machine. Containers on a bridge network can
+# communicate with each other but are isolated from external traffic
+# (unless ports are published).
+# =============================================================================
+networks:
+  notes-network:
+    driver: bridge
+
+
+# =============================================================================
+# volumes: Defines named Docker volumes for data persistence.
+#
+# Named volumes are managed by Docker and stored in Docker's storage
+# directory (usually /var/lib/docker/volumes/ on Linux).
+#
+# Benefits of named volumes:
+#   - Data persists across container restarts and rebuilds
+#   - Can be backed up and migrated
+#   - Docker manages the filesystem and permissions
+#   - Multiple containers can share a volume (with caution)
+#
+# "notes-data" stores our SQLite database file (notes.db).
+# =============================================================================
+volumes:
+  notes-data:
