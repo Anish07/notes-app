@@ -218,10 +218,3 @@ npm run build
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## Support
-
-For issues or questions, please create an issue in the repository.
-
----
-
-**Happy coding! 🚀**
